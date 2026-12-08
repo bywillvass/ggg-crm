@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server"
 import { serviceClient } from "@/lib/supabase/service"
 import { idPrefixFilter, idMatches } from "@/lib/id-search"
 import { phoneSearchKey, isPhoneQuery } from "@/lib/phone"
+import { mergeContactsCore } from "@/lib/contacts/merge"
 import type { Tables, TablesInsert, TablesUpdate, Database } from "@/lib/database.types"
 
 type ConsentType = Database["public"]["Enums"]["consent_type"]
@@ -171,28 +172,13 @@ export async function mergeContacts(
   duplicateId: string
 ): Promise<{ error: string | null }> {
   await requireAdmin()
-
-  const tables = [
-    "player_contacts",
-    "leads",
-    "activities",
-    "tasks",
-    "email_messages",
-  ] as const
-
-  for (const table of tables) {
-    await serviceClient
-      .from(table)
-      .update({ contact_id: masterId } as never)
-      .eq("contact_id", duplicateId)
+  try {
+    await mergeContactsCore(serviceClient, masterId, duplicateId)
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Merge failed" }
   }
-
-  await serviceClient
-    .from("contacts")
-    .update({ archived_at: new Date().toISOString() })
-    .eq("id", duplicateId)
-
   updateTag("contacts")
+  updateTag("players")
   return { error: null }
 }
 

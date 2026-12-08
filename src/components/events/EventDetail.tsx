@@ -6,7 +6,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { formatInTimeZone } from "date-fns-tz"
 import {
-  ArrowLeft, Edit2, Archive, Calendar, MapPin,
+  ArrowLeft, Edit2, Archive, Calendar, MapPin, Plane,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -255,6 +255,13 @@ export function EventDetail({
         </div>
         {role === "admin" && (
           <div className="flex gap-2 shrink-0">
+            {(event.sub_events.some((s) => s.squad_code) || (event.squad_code && event.parent_event_id)) && (
+              <Link href={`/tours/${event.sub_events.some((s) => s.squad_code) ? event.id : event.parent_event_id}`}>
+                <Button size="sm" className="bg-[#C9A227] hover:bg-[#b8911f] text-white">
+                  <Plane className="w-4 h-4 mr-1" />Tour workspace
+                </Button>
+              </Link>
+            )}
             <Button variant="outline" size="sm" onClick={() => setShowEdit(true)}>
               <Edit2 className="w-4 h-4 mr-1" />Edit
             </Button>

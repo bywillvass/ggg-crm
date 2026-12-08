@@ -52,6 +52,7 @@ export type Database = {
           player_id: string | null
           type: Database["public"]["Enums"]["activity_type"]
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           contact_id?: string | null
@@ -142,6 +143,7 @@ export type Database = {
           technical: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assessor_id: string
           created_at?: string
@@ -225,6 +227,7 @@ export type Database = {
           marketing_consent: Database["public"]["Enums"]["consent_type"]
           notes: string | null
           phone: string | null
+          phone_digits: string | null
           source: Database["public"]["Enums"]["lead_source"] | null
           state: string | null
           suburb: string | null
@@ -232,6 +235,7 @@ export type Database = {
           unsubscribed_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           contact_type?: string | null
@@ -243,6 +247,7 @@ export type Database = {
           marketing_consent?: Database["public"]["Enums"]["consent_type"]
           notes?: string | null
           phone?: string | null
+          phone_digits?: never
           source?: Database["public"]["Enums"]["lead_source"] | null
           state?: string | null
           suburb?: string | null
@@ -261,6 +266,7 @@ export type Database = {
           marketing_consent?: Database["public"]["Enums"]["consent_type"]
           notes?: string | null
           phone?: string | null
+          phone_digits?: never
           source?: Database["public"]["Enums"]["lead_source"] | null
           state?: string | null
           suburb?: string | null
@@ -280,6 +286,7 @@ export type Database = {
           token_hash: string
           used_count: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_participant_id: string
@@ -325,6 +332,7 @@ export type Database = {
           sensitive: boolean
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -363,6 +371,7 @@ export type Database = {
           uploaded_by: string | null
           uploaded_via: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delete_after?: string | null
@@ -445,6 +454,7 @@ export type Database = {
           mime_type: string | null
           size_bytes: number | null
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -500,6 +510,7 @@ export type Database = {
           total: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           audience?: Json | null
           body_html?: string | null
@@ -597,6 +608,7 @@ export type Database = {
           to_name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           body_html?: string | null
           body_text?: string | null
@@ -667,13 +679,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "email_messages_sent_by_fkey"
-            columns: ["sent_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "email_messages_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
@@ -701,6 +706,13 @@ export type Database = {
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "email_messages_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       email_templates: {
@@ -715,6 +727,7 @@ export type Database = {
           subject: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           body_html?: string | null
           body_text?: string | null
@@ -748,6 +761,7 @@ export type Database = {
           notes: string | null
           required: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_type_id: string
@@ -803,6 +817,7 @@ export type Database = {
           status_updated_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string | null
           checked_in_by?: string | null
@@ -910,14 +925,19 @@ export type Database = {
           reminder_hours_before: number | null
           reminder_template_id: string | null
           slug: string
+          squad_code: string | null
           start_at: string
           status: Database["public"]["Enums"]["event_status"]
+          supplier: string | null
           timezone: string
           title: string
+          tournament_end: string | null
+          tournament_start: string | null
           type: Database["public"]["Enums"]["event_type"]
           updated_at: string | null
           venue_name: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           archived_at?: string | null
@@ -937,10 +957,14 @@ export type Database = {
           reminder_hours_before?: number | null
           reminder_template_id?: string | null
           slug: string
+          squad_code?: string | null
           start_at: string
           status?: Database["public"]["Enums"]["event_status"]
+          supplier?: string | null
           timezone?: string
           title: string
+          tournament_end?: string | null
+          tournament_start?: string | null
           type: Database["public"]["Enums"]["event_type"]
           updated_at?: string | null
           venue_name?: string | null
@@ -964,10 +988,14 @@ export type Database = {
           reminder_hours_before?: number | null
           reminder_template_id?: string | null
           slug?: string
+          squad_code?: string | null
           start_at?: string
           status?: Database["public"]["Enums"]["event_status"]
+          supplier?: string | null
           timezone?: string
           title?: string
+          tournament_end?: string | null
+          tournament_start?: string | null
           type?: Database["public"]["Enums"]["event_type"]
           updated_at?: string | null
           venue_name?: string | null
@@ -1005,6 +1033,7 @@ export type Database = {
           target: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           form_type?: string | null
@@ -1034,6 +1063,7 @@ export type Database = {
           source: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           error?: string | null
           external_id?: string | null
@@ -1076,6 +1106,7 @@ export type Database = {
           unit_price_cents: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -1117,18 +1148,23 @@ export type Database = {
           event_id: string | null
           gst_cents: number
           id: string
+          invoice_type: string | null
           issue_date: string
           notes: string | null
           number: string
+          paid_on: string | null
           pdf_path: string | null
           player_id: string | null
           sent_at: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           subtotal_cents: number
           total_cents: number
+          traveller: string | null
           updated_at: string | null
           voided_at: string | null
+          xero_description: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_paid_cents?: number
           contact_id: string
@@ -1137,17 +1173,21 @@ export type Database = {
           event_id?: string | null
           gst_cents?: number
           id?: string
+          invoice_type?: string | null
           issue_date?: string
           notes?: string | null
           number: string
+          paid_on?: string | null
           pdf_path?: string | null
           player_id?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal_cents?: number
           total_cents?: number
+          traveller?: string | null
           updated_at?: string | null
           voided_at?: string | null
+          xero_description?: string | null
         }
         Update: {
           amount_paid_cents?: number
@@ -1157,17 +1197,21 @@ export type Database = {
           event_id?: string | null
           gst_cents?: number
           id?: string
+          invoice_type?: string | null
           issue_date?: string
           notes?: string | null
           number?: string
+          paid_on?: string | null
           pdf_path?: string | null
           player_id?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal_cents?: number
           total_cents?: number
+          traveller?: string | null
           updated_at?: string | null
           voided_at?: string | null
+          xero_description?: string | null
         }
         Relationships: [
           {
@@ -1221,6 +1265,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           adset_name?: string | null
           archived_at?: string | null
@@ -1311,6 +1356,7 @@ export type Database = {
           recorded_by: string | null
           reference: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -1360,6 +1406,7 @@ export type Database = {
           player_id: string
           relationship: string
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           created_at?: string
@@ -1429,6 +1476,7 @@ export type Database = {
           suburb: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           birth_year?: number | null
@@ -1444,12 +1492,12 @@ export type Database = {
           level?: string | null
           medical_alerts?: string | null
           notes?: string | null
-          out_of_age_range?: boolean | null
+          out_of_age_range?: never
           photo_path?: string | null
           position?: string | null
           preferred_foot?: string | null
           secondary_position?: string | null
-          squad?: string | null
+          squad?: never
           state?: string | null
           status?: string
           suburb?: string | null
@@ -1470,12 +1518,12 @@ export type Database = {
           level?: string | null
           medical_alerts?: string | null
           notes?: string | null
-          out_of_age_range?: boolean | null
+          out_of_age_range?: never
           photo_path?: string | null
           position?: string | null
           preferred_foot?: string | null
           secondary_position?: string | null
-          squad?: string | null
+          squad?: never
           state?: string | null
           status?: string
           suburb?: string | null
@@ -1503,6 +1551,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           body_html?: string | null
@@ -1553,6 +1602,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1602,6 +1652,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           abn?: string | null
           address?: string | null
@@ -1668,14 +1719,21 @@ export type Database = {
           created_by: string | null
           done_at: string | null
           due_at: string | null
+          due_label: string | null
           event_id: string | null
           id: string
           lead_id: string | null
           notes: string | null
+          owner: string | null
+          phase: string | null
           player_id: string | null
+          priority: string | null
+          ref: string | null
+          status: string | null
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           contact_id?: string | null
@@ -1683,11 +1741,17 @@ export type Database = {
           created_by?: string | null
           done_at?: string | null
           due_at?: string | null
+          due_label?: string | null
           event_id?: string | null
           id?: string
           lead_id?: string | null
           notes?: string | null
+          owner?: string | null
+          phase?: string | null
           player_id?: string | null
+          priority?: string | null
+          ref?: string | null
+          status?: string | null
           title: string
           updated_at?: string | null
         }
@@ -1698,11 +1762,17 @@ export type Database = {
           created_by?: string | null
           done_at?: string | null
           due_at?: string | null
+          due_label?: string | null
           event_id?: string | null
           id?: string
           lead_id?: string | null
           notes?: string | null
+          owner?: string | null
+          phase?: string | null
           player_id?: string | null
+          priority?: string | null
+          ref?: string | null
+          status?: string | null
           title?: string
           updated_at?: string | null
         }
@@ -1758,6 +1828,375 @@ export type Database = {
           },
         ]
       }
+      tour_cost_lines: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          label: string
+          note: string | null
+          people_basis: string
+          people_fixed: number
+          per_person_aud: number
+          section: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          label?: string
+          note?: string | null
+          people_basis?: string
+          people_fixed?: number
+          per_person_aud?: number
+          section: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          label?: string
+          note?: string | null
+          people_basis?: string
+          people_fixed?: number
+          per_person_aud?: number
+          section?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_cost_lines_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_entries: {
+        Row: {
+          created_at: string
+          discount_cents: number
+          extra_parent_id: string | null
+          fee_override_cents: number | null
+          flights: string | null
+          jersey_no: string | null
+          participant_id: string
+          passports_received: string | null
+          siblings_travelling: number
+          tour_status: string | null
+          travelling_parent_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discount_cents?: number
+          extra_parent_id?: string | null
+          fee_override_cents?: number | null
+          flights?: string | null
+          jersey_no?: string | null
+          participant_id: string
+          passports_received?: string | null
+          siblings_travelling?: number
+          tour_status?: string | null
+          travelling_parent_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          discount_cents?: number
+          extra_parent_id?: string | null
+          fee_override_cents?: number | null
+          flights?: string | null
+          jersey_no?: string | null
+          participant_id?: string
+          passports_received?: string | null
+          siblings_travelling?: number
+          tour_status?: string | null
+          travelling_parent_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_entries_extra_parent_id_fkey"
+            columns: ["extra_parent_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_entries_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "coach_event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_entries_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_entries_travelling_parent_id_fkey"
+            columns: ["travelling_parent_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_rooms: {
+        Row: {
+          event_id: string
+          id: string
+          participant_id: string | null
+          room_requested: string | null
+          special_requests: string | null
+          staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          id?: string
+          participant_id?: string | null
+          room_requested?: string | null
+          special_requests?: string | null
+          staff_id?: string | null
+        }
+        Update: {
+          event_id?: string
+          id?: string
+          participant_id?: string | null
+          room_requested?: string | null
+          special_requests?: string | null
+          staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_rooms_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_rooms_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "coach_event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_rooms_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_rooms_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: true
+            referencedRelation: "tour_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_settings: {
+        Row: {
+          event_id: string
+          is_estimate: boolean
+          key: string
+          label: string
+          note: string | null
+          section: string
+          sort_order: number
+          updated_at: string | null
+          value: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          is_estimate?: boolean
+          key: string
+          label: string
+          note?: string | null
+          section: string
+          sort_order?: number
+          updated_at?: string | null
+          value?: string | null
+        }
+        Update: {
+          event_id?: string
+          is_estimate?: boolean
+          key?: string
+          label?: string
+          note?: string | null
+          section?: string
+          sort_order?: number
+          updated_at?: string | null
+          value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_settings_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_staff: {
+        Row: {
+          created_at: string
+          email: string | null
+          event_id: string
+          id: string
+          name: string | null
+          notes: string | null
+          phone: string | null
+          role: string
+          sort_order: number
+          squad: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          event_id: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          role?: string
+          sort_order?: number
+          squad?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          event_id?: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          role?: string
+          sort_order?: number
+          squad?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_staff_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_travellers: {
+        Row: {
+          booking_ref: string | null
+          dob: string | null
+          event_id: string
+          id: string
+          idx: number
+          kind: string
+          name: string | null
+          nationality: string | null
+          notes: string | null
+          outbound_date: string | null
+          outbound_flight: string | null
+          participant_id: string | null
+          passport_expiry: string | null
+          passport_number: string | null
+          return_date: string | null
+          return_flight: string | null
+          staff_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_ref?: string | null
+          dob?: string | null
+          event_id: string
+          id?: string
+          idx?: number
+          kind: string
+          name?: string | null
+          nationality?: string | null
+          notes?: string | null
+          outbound_date?: string | null
+          outbound_flight?: string | null
+          participant_id?: string | null
+          passport_expiry?: string | null
+          passport_number?: string | null
+          return_date?: string | null
+          return_flight?: string | null
+          staff_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          booking_ref?: string | null
+          dob?: string | null
+          event_id?: string
+          id?: string
+          idx?: number
+          kind?: string
+          name?: string | null
+          nationality?: string | null
+          notes?: string | null
+          outbound_date?: string | null
+          outbound_flight?: string | null
+          participant_id?: string | null
+          passport_expiry?: string | null
+          passport_number?: string | null
+          return_date?: string | null
+          return_flight?: string | null
+          staff_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_travellers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_travellers_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "coach_event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_travellers_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_travellers_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "tour_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       coach_emergency_contacts: {
@@ -1770,6 +2209,7 @@ export type Database = {
           player_id: string | null
           relationship: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "player_contacts_player_id_fkey"
@@ -1808,6 +2248,7 @@ export type Database = {
           status_updated_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string | null
           checked_in_by?: string | null
@@ -1908,6 +2349,7 @@ export type Database = {
           status: string | null
           suburb: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           birth_year?: number | null
@@ -1962,10 +2404,12 @@ export type Database = {
         Returns: undefined
       }
       current_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      next_invoice_number: { Args: never; Returns: string }
+      next_invoice_number: { Args: Record<PropertyKey, never>; Returns: string }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       activity_type:
@@ -2016,6 +2460,7 @@ export type Database = {
         | "paid"
         | "overdue"
         | "void"
+        | "check_xero"
       lead_source:
         | "website"
         | "meta_instant_form"
@@ -2226,7 +2671,15 @@ export const Constants = {
         "community_event",
         "other",
       ],
-      invoice_status: ["draft", "sent", "part_paid", "paid", "overdue", "void"],
+      invoice_status: [
+        "draft",
+        "sent",
+        "part_paid",
+        "paid",
+        "overdue",
+        "void",
+        "check_xero",
+      ],
       lead_source: [
         "website",
         "meta_instant_form",

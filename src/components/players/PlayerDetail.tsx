@@ -54,7 +54,7 @@ import {
 
 type AssessmentRec = Database["public"]["Enums"]["assessment_recommendation"]
 
-const TABS = ["Profile", "Guardians", "Events", "Documents", "Assessments", "Timeline", "Tasks"] as const
+const TABS = ["Profile", "Guardians", "Events", "Invoices", "Documents", "Assessments", "Timeline", "Tasks"] as const
 type Tab = (typeof TABS)[number]
 
 function recBadge(rec: AssessmentRec | null) {
@@ -737,6 +737,38 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
                     </div>
                   )}
                   {a.notes && <p className="text-xs text-gray-500 mt-1">{a.notes}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "Invoices" && (
+        <div className="space-y-2">
+          {(player.invoices ?? []).filter((i) => !i.voided_at).length === 0 ? (
+            <p className="text-sm text-gray-400 py-4 text-center">No invoices</p>
+          ) : (
+            <div className="rounded-lg border divide-y bg-white">
+              {(player.invoices ?? []).filter((i) => !i.voided_at).map((inv) => (
+                <div key={inv.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <div className="min-w-0">
+                    <div className="font-medium text-gray-900">
+                      {inv.number}
+                      {inv.invoice_type && <span className="ml-2 text-gray-500 font-normal">{inv.invoice_type}{inv.traveller ? ` · ${inv.traveller}` : ""}</span>}
+                    </div>
+                    <div className="text-xs text-gray-500 truncate">
+                      {format(new Date(inv.issue_date), "d MMM yyyy")}
+                      {inv.events && <> · <Link href={`/events/${inv.events.id}`} className="hover:underline">{inv.events.title}</Link></>}
+                      {inv.xero_description && ` · ${inv.xero_description}`}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="tabular-nums">${(inv.total_cents / 100).toLocaleString("en-AU", { minimumFractionDigits: 2 })}</span>
+                    <Badge variant={inv.status === "paid" ? "success" : inv.status === "check_xero" || inv.status === "part_paid" ? "warning" : "secondary"}>
+                      {({ paid: "Paid", part_paid: "Part paid", sent: "Unpaid", check_xero: "Check Xero", draft: "Draft", overdue: "Overdue", void: "Void" } as const)[inv.status]}
+                    </Badge>
+                  </div>
                 </div>
               ))}
             </div>

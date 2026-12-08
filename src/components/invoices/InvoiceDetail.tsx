@@ -54,6 +54,7 @@ function statusLabel(s: InvoiceStatus): string {
     paid: "Paid",
     overdue: "Overdue",
     void: "Void",
+    check_xero: "Check Xero",
   }
   return map[s] ?? s
 }

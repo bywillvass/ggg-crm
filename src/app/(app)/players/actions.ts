@@ -14,6 +14,7 @@ export type PlayerDetail = Tables<"players"> & {
   assessments: Tables<"assessments">[]
   activities: Tables<"activities">[]
   tasks: Tables<"tasks">[]
+  invoices: (Tables<"invoices"> & { events: Pick<Tables<"events">, "id" | "title"> | null })[]
 }
 
 const _cachedPlayers = unstable_cache(
@@ -102,11 +103,13 @@ export async function getPlayer(id: string): Promise<PlayerDetail | null> {
       event_participants(*, events(*)),
       assessments(*),
       activities(*),
-      tasks(*)
+      tasks(*),
+      invoices(*, events(id, title))
     `)
     .eq("id", id)
     .order("created_at", { referencedTable: "assessments", ascending: false })
     .order("created_at", { referencedTable: "activities", ascending: false })
+    .order("issue_date", { referencedTable: "invoices", ascending: true })
     .single()
 
   return data as PlayerDetail | null

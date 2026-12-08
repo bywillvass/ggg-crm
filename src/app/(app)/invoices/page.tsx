@@ -16,6 +16,7 @@ const STATUS_TABS: { value: string; label: string }[] = [
   { value: "paid", label: "Paid" },
   { value: "overdue", label: "Overdue" },
   { value: "void", label: "Void" },
+  { value: "check_xero", label: "Check Xero" },
 ]
 
 function statusVariant(
@@ -37,6 +38,7 @@ function statusLabel(s: InvoiceStatus): string {
     paid: "Paid",
     overdue: "Overdue",
     void: "Void",
+    check_xero: "Check Xero",
   }
   return map[s] ?? s
 }

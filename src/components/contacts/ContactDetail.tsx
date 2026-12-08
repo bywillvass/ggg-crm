@@ -32,7 +32,9 @@ import {
   type ContactDetail as ContactDetailType,
 } from "@/app/(app)/contacts/actions"
 import type { EmailTemplateRow } from "@/app/(app)/email/actions"
-import { linkPlayerContact } from "@/app/(app)/players/actions"
+import { linkPlayerContact, searchPlayersForLink, type PlayerLinkOption } from "@/app/(app)/players/actions"
+import { RecordId } from "@/components/shared/RecordId"
+import { LinkSearchPicker } from "@/components/shared/LinkSearchPicker"
 import { completeTask, deleteTask } from "@/app/(app)/tasks/actions"
 import type { Tables } from "@/lib/database.types"
 import { cn } from "cn"
@@ -68,7 +70,8 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
   const [addTaskOpen, setAddTaskOpen] = useState(false)
   const [mergeOpen, setMergeOpen] = useState(false)
   const [linkPlayerOpen, setLinkPlayerOpen] = useState(false)
-  const [linkForm, setLinkForm] = useState({ player_id: "", relationship: "parent", is_primary: false, is_emergency: false })
+  const [linkForm, setLinkForm] = useState({ relationship: "parent", is_primary: false, is_emergency: false })
+  const [linkPlayer, setLinkPlayer] = useState<PlayerLinkOption | null>(null)
   const [emailDialogOpen, setEmailDialogOpen] = useState(false)
 
   async function handleSave() {
@@ -129,9 +132,9 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
 
   async function handleLinkPlayer(e: React.FormEvent) {
     e.preventDefault()
-    if (!linkForm.player_id) return
+    if (!linkPlayer) return
     const result = await linkPlayerContact(
-      linkForm.player_id,
+      linkPlayer.id,
       contact.id,
       linkForm.relationship,
       linkForm.is_primary,
@@ -142,6 +145,7 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
     } else {
       toast.success("Player linked")
       setLinkPlayerOpen(false)
+      setLinkPlayer(null)
       router.refresh()
     }
   }
@@ -178,6 +182,7 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
             {contact.contact_type && (
               <Badge variant="secondary" className="text-xs capitalize">{contact.contact_type}</Badge>
             )}
+            <RecordId id={contact.id} />
           </div>
           <div className="flex flex-wrap items-center gap-3 mt-1">
             {contact.email && (
@@ -520,21 +525,27 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
         onSent={() => router.refresh()}
       />
 
-      <Dialog open={linkPlayerOpen} onOpenChange={(o) => { if (!o) setLinkPlayerOpen(false) }}>
+      <Dialog open={linkPlayerOpen} onOpenChange={(o) => { if (!o) { setLinkPlayerOpen(false); setLinkPlayer(null) } }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Link player</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleLinkPlayer} className="space-y-3">
             <div className="space-y-1.5">
-              <Label>Player ID</Label>
-              <Input
-                value={linkForm.player_id}
-                onChange={(e) => setLinkForm((f) => ({ ...f, player_id: e.target.value }))}
-                placeholder="Player UUID"
-                required
+              <Label>Player</Label>
+              <LinkSearchPicker
+                search={searchPlayersForLink}
+                selected={linkPlayer}
+                onSelect={setLinkPlayer}
+                linkedIds={contact.player_contacts.map((pc) => pc.player_id)}
+                placeholder="Search by name, club or ID..."
+                noun="player"
+                renderDetails={(p) => [
+                  p.birthYear,
+                  p.club,
+                  p.parents.length ? `Parent: ${p.parents.join(", ")}` : "No guardian linked",
+                ].filter(Boolean).join(" · ")}
               />
-              <p className="text-xs text-gray-400">Enter the player ID from the players list</p>
             </div>
             <div className="space-y-1.5">
               <Label>Relationship</Label>
@@ -569,7 +580,7 @@ export function ContactDetail({ contact: initial, templates = [] }: Props) {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setLinkPlayerOpen(false)}>Cancel</Button>
-              <Button type="submit" className="bg-[#C9A227] hover:bg-[#b8911f] text-white">Link player</Button>
+              <Button type="submit" disabled={!linkPlayer} className="bg-[#C9A227] hover:bg-[#b8911f] text-white">Link player</Button>
             </DialogFooter>
           </form>
         </DialogContent>

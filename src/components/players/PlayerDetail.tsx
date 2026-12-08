@@ -40,6 +40,9 @@ import {
 } from "@/app/(app)/documents/actions"
 import { DocumentViewer } from "@/components/shared/DocumentViewer"
 import { MergePlayerDialog } from "@/components/players/MergePlayerDialog"
+import { RecordId } from "@/components/shared/RecordId"
+import { LinkSearchPicker } from "@/components/shared/LinkSearchPicker"
+import { searchContactsForLink, type ContactLinkOption } from "@/app/(app)/contacts/actions"
 import { Select } from "@/components/ui/select"
 import { cn } from "cn"
 import type { Database } from "@/lib/database.types"
@@ -104,7 +107,8 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
   const [linkGuardianOpen, setLinkGuardianOpen] = useState(false)
   const [mergeOpen, setMergeOpen] = useState(false)
   const [emailContact, setEmailContact] = useState<{ id: string; name: string; email: string | null; unsubscribed_at?: string | null } | null>(null)
-  const [linkForm, setLinkForm] = useState({ contact_id: "", relationship: "parent", is_primary: false, is_emergency: false })
+  const [linkForm, setLinkForm] = useState({ relationship: "parent", is_primary: false, is_emergency: false })
+  const [linkContact, setLinkContact] = useState<ContactLinkOption | null>(null)
   const [playerDocs, setPlayerDocs] = useState<PlayerDocumentRow[] | null>(null)
   const fetchingDocsRef = useRef(false)
   const [viewerDoc, setViewerDoc] = useState<{ url: string; fileName: string; mimeType: string | null } | null>(null)
@@ -228,10 +232,10 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
 
   async function handleLinkGuardian(e: React.FormEvent) {
     e.preventDefault()
-    if (!linkForm.contact_id) return
+    if (!linkContact) return
     const result = await linkPlayerContact(
       player.id,
-      linkForm.contact_id,
+      linkContact.id,
       linkForm.relationship,
       linkForm.is_primary,
       linkForm.is_emergency
@@ -241,6 +245,7 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
     } else {
       toast.success("Guardian linked")
       setLinkGuardianOpen(false)
+      setLinkContact(null)
       router.refresh()
     }
   }
@@ -320,6 +325,7 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
             {player.position && <span className="text-sm text-gray-500">{player.position}</span>}
             {player.current_club && <span className="text-sm text-gray-500">{player.current_club}</span>}
             <Badge variant={statusVariant(player.status)}>{player.status}</Badge>
+            <RecordId id={player.id} />
           </div>
         </div>
 
@@ -769,21 +775,27 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
         playerId={player.id}
       />
 
-      <Dialog open={linkGuardianOpen} onOpenChange={(o) => { if (!o) setLinkGuardianOpen(false) }}>
+      <Dialog open={linkGuardianOpen} onOpenChange={(o) => { if (!o) { setLinkGuardianOpen(false); setLinkContact(null) } }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add guardian</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleLinkGuardian} className="space-y-3">
             <div className="space-y-1.5">
-              <Label>Contact ID</Label>
-              <Input
-                value={linkForm.contact_id}
-                onChange={(e) => setLinkForm((f) => ({ ...f, contact_id: e.target.value }))}
-                placeholder="Contact UUID"
-                required
+              <Label>Contact</Label>
+              <LinkSearchPicker
+                search={searchContactsForLink}
+                selected={linkContact}
+                onSelect={setLinkContact}
+                linkedIds={player.player_contacts.map((pc) => pc.contact_id)}
+                placeholder="Search by name, email, phone or ID..."
+                noun="contact"
+                renderDetails={(c) => [
+                  c.email,
+                  c.phone,
+                  c.players.length ? `Parent of ${c.players.join(", ")}` : null,
+                ].filter(Boolean).join(" · ") || "No email or phone"}
               />
-              <p className="text-xs text-gray-400">Enter the contact ID from the contacts list</p>
             </div>
             <div className="space-y-1.5">
               <Label>Relationship</Label>
@@ -818,7 +830,7 @@ export function PlayerDetail({ player: initial, templates = [] }: { player: Play
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setLinkGuardianOpen(false)}>Cancel</Button>
-              <Button type="submit" className="bg-[#C9A227] hover:bg-[#b8911f] text-white">Link guardian</Button>
+              <Button type="submit" disabled={!linkContact} className="bg-[#C9A227] hover:bg-[#b8911f] text-white">Link guardian</Button>
             </DialogFooter>
           </form>
         </DialogContent>

@@ -5,6 +5,7 @@ import { requireAdmin, getAuthUser } from "@/lib/auth/role"
 import { mergePlayersCore, type MergeResult } from "@/lib/players/merge"
 import { createClient } from "@/lib/supabase/server"
 import { serviceClient } from "@/lib/supabase/service"
+import { idPrefixFilter, idMatches } from "@/lib/id-search"
 import type { Tables, TablesInsert, TablesUpdate } from "@/lib/database.types"
 
 export type PlayerDetail = Tables<"players"> & {
@@ -304,4 +305,50 @@ export async function mergePlayers(
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Merge failed" }
   }
+}
+
+export type PlayerLinkOption = {
+  id: string
+  name: string
+  birthYear: number | null
+  club: string | null
+  parents: string[]
+}
+
+// Used by "Link player" on a contact: find a player by name, club or ID
+export async function searchPlayersForLink(query: string): Promise<PlayerLinkOption[]> {
+  await requireAdmin()
+  const raw = query.replace(/[%,()*]/g, " ").trim()
+  if (raw.length < 2) return []
+  const words = raw.toLowerCase().split(/\s+/)
+  const idFilter = idPrefixFilter(raw)
+
+  const orParts = [`first_name.ilike.%${words[0]}%`, `last_name.ilike.%${words[0]}%`, `current_club.ilike.%${words[0]}%`]
+  if (idFilter) orParts.push(idFilter)
+
+  const { data } = await serviceClient
+    .from("players")
+    .select("id, first_name, last_name, birth_year, current_club, player_contacts(is_primary, contacts(first_name, last_name))")
+    .is("archived_at", null)
+    .or(orParts.join(","))
+    .order("first_name")
+    .limit(30)
+
+  return (data ?? [])
+    .filter((p) => {
+      if (idMatches(p.id, raw)) return true
+      const combined = [p.first_name, p.last_name, p.current_club].filter(Boolean).join(" ").toLowerCase()
+      return words.every((w) => combined.includes(w))
+    })
+    .slice(0, 10)
+    .map((p) => ({
+      id: p.id,
+      name: [p.first_name, p.last_name].filter(Boolean).join(" ") || "Unnamed player",
+      birthYear: p.birth_year,
+      club: p.current_club,
+      parents: (p.player_contacts ?? [])
+        .slice()
+        .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
+        .flatMap((pc) => pc.contacts ? [[pc.contacts.first_name, pc.contacts.last_name].filter(Boolean).join(" ")] : []),
+    }))
 }
